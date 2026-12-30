@@ -20,6 +20,7 @@
             .print-only { display: block !important; }
             body { background-color: white !important; color: black !important; font-size: 11px !important; }
             @page { size: A4 portrait; margin: 10mm; }
+            .print-nota-page { page-break-before: always; break-before: page; }
         }
     </style>
 </head>
@@ -350,6 +351,12 @@
                     <p class="font-semibold text-slate-800">( _________________ )</p>
                 </div>
             </div>
+        </div>
+
+        <!-- Lampiran Nota Foto/PDF di bawah Nota -->
+        <div id="pNotaSection" class="print-nota-page border-t-2 border-slate-800 pt-4 mt-6 hidden">
+            <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-700 mb-2 border-b border-slate-300 pb-1">Lampiran Nota Foto / PDF</h3>
+            <div id="pNotaAttachment" class="bg-slate-50 p-3 rounded border border-slate-200 flex items-center justify-center"></div>
         </div>
     </div>
 
@@ -762,6 +769,26 @@
             document.getElementById('pChecklistBerkala').innerHTML = berkalaItems.map(item => `
                 <div class="flex items-center space-x-1.5"><i class="fa-regular ${item.val ? 'fa-square-check text-indigo-700 font-bold' : 'fa-square text-slate-300'} text-xs"></i><span class="${item.val ? 'font-semibold text-slate-900' : 'text-slate-400'}">${item.label}</span></div>
             `).join('');
+
+            const notaSection = document.getElementById('pNotaSection');
+            const notaAttachment = document.getElementById('pNotaAttachment');
+            if (log.nota_url) {
+                const isPdf = /\.pdf(\?|#|$)/i.test(log.nota_url);
+                if (isPdf) {
+                    notaAttachment.innerHTML = `
+                        <div class="w-full space-y-2">
+                            <iframe src="${escapeHtml(log.nota_url)}" class="w-full h-[680px] border border-slate-300 rounded bg-white"></iframe>
+                            <div class="text-[10px] text-slate-500 text-center">Link PDF: <a href="${escapeHtml(log.nota_url)}" target="_blank" class="text-indigo-600 underline">${escapeHtml(log.nota_url)}</a></div>
+                        </div>
+                    `;
+                } else {
+                    notaAttachment.innerHTML = `<img src="${escapeHtml(log.nota_url)}" alt="Lampiran Nota" class="max-w-full max-h-[820px] object-contain rounded border border-slate-300 bg-white">`;
+                }
+                notaSection.classList.remove('hidden');
+            } else {
+                notaAttachment.innerHTML = '';
+                notaSection.classList.add('hidden');
+            }
 
             window.print();
         }
